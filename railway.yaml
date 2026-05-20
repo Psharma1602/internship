@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: team-task-manager-backend
+    runtime: node
+    startCommand: cd backend && npm install && npm start
+    envs:
+      - key: MONGODB_URI
+        value: ${{ database.MONGO_URL }}
+      - key: JWT_SECRET
+        sync: false
+      - key: NODE_ENV
+        value: production
+    ports:
+      - id: http
+        port: 5000
+
+  - type: web
+    name: team-task-manager-frontend
+    runtime: node
+    startCommand: cd frontend && npm install && npm run build && npx serve -s dist -l 3000
+    envs:
+      - key: VITE_API_URL
+        value: https://${{ services.backend.domain }}/api
+    ports:
+      - id: http
+        port: 3000
+
+databases:
+  - name: mongodb
+    plan: pro
